@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: vendor-${{ hashFiles('tools/build.sh') }}
+      - run: npm ci
+      - name: No private addresses, now or in history
+        run: bash scripts/check_public.sh && bash scripts/check_public.sh --history
+      - name: README.md must not use relative links
+        run: |
+          if grep -noE '\]\([^)]+\)' README.md | grep -vE '\]\((https?://|#)'; then exit 1; fi
+      - name: Shell lint
+        if: runner.os == 'Linux'
+        run: shellcheck tools/build.sh scripts/check_public.sh
+      - name: Build
+        run: bash tools/build.sh
+      - name: Test in Chrome for Testing
+        # 正式版 Chrome 不允许命令行加载插件，必须用测试版
+        run: |
+          CHROME="$(npx -y @puppeteer/browsers@3.3.3 install chrome@stable --path "$RUNNER_TEMP/chrome" | tail -1 | cut -d' ' -f2-)"
+          export CHROME
+          npm test

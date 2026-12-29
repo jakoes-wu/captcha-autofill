@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { width: 250px; margin: 0; padding: 14px; font: 14px/1.5 system-ui, sans-serif; color: #1f2329; }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  #site { color: #646a73; font-size: 12px; word-break: break-all; margin-bottom: 10px; }
+  button { width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #d0d3d6; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+  #toggle { background: #1664ff; border-color: #1664ff; color: #fff; }
+  #toggle.on { background: #fff; border-color: #d0d3d6; color: #1f2329; }
+  #note { color: #646a73; font-size: 12px; margin: 10px 0 0; }
+  [hidden] { display: none; }
+</style>
+<h1>验证码自动填写</h1>
+<div id="site"></div>
+<button id="toggle" hidden></button>
+<button id="pick" hidden>找错了？手动指定位置</button>
+<button id="reset" hidden>恢复自动查找</button>
+<p id="note"></p>
+<script type="module" src="popup.js"></script>

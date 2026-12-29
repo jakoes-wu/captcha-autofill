@@ -1,0 +1,33 @@
+name: Release assets
+
+# 发布 release 时生成可直接加载的插件压缩包与 SHA256SUMS，作为附件上传。
+# release 事件只在用户凭据（不是 GITHUB_TOKEN）创建 release 时触发；本项目用 `gh release create` 手工发布。
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # 只经环境变量引用 tag，不在 run 里内联 ${{ }}，避免脚本注入。
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - name: The manifest version must match the tag
+        run: test "v$(jq -r .version extension/manifest.json)" = "${TAG}"
+      - name: Build the extension
+        run: |
+          bash tools/build.sh
+          mv dist captcha-autofill
+          zip -qr "captcha-autofill-${TAG}.zip" captcha-autofill
+          unzip -l "captcha-autofill-${TAG}.zip" | grep -q 'captcha-autofill/vendor/model.onnx'
+          sha256sum "captcha-autofill-${TAG}.zip" | tee SHA256SUMS
+      - name: Upload to the release
+        run: gh release upload "${TAG}" "captcha-autofill-${TAG}.zip" SHA256SUMS --clobber --repo "${GITHUB_REPOSITORY}"
