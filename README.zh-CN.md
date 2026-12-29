@@ -4,17 +4,20 @@
 
 [![Release](https://img.shields.io/github/v/release/jakoes-wu/captcha-autofill)](https://github.com/jakoes-wu/captcha-autofill/releases)
 [![CI](https://github.com/jakoes-wu/captcha-autofill/actions/workflows/ci.yml/badge.svg)](https://github.com/jakoes-wu/captcha-autofill/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/captcha-autofill)](https://pypi.org/project/captcha-autofill/)
+![Python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![Chrome](https://img.shields.io/badge/chrome-116%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 
 一款 Chrome 插件：点一下登录页的验证码输入框，它就认出旁边的图片验证码并填进去。
 
-```text
-1. 从 Releases 下载 zip 并解压，在 chrome://extensions 里加载这个文件夹
-2. 打开登录页，点插件图标，在本站启用
-3. 点验证码输入框，验证码自动填好
+```sh
+pipx install captcha-autofill
+captcha-autofill      # 把插件放到 ~/captcha-autofill，并提示怎样在 Chrome 里加载
 ```
 
+然后在登录页上启用，点一下验证码输入框，验证码就填好了。
 点图片换一张，会重新识别并填入。“登录”仍由您自己点。
 
 ![captcha-autofill 演示：在网站上启用、点输入框、换一张图](https://raw.githubusercontent.com/jakoes-wu/captcha-autofill/main/docs/assets/demo.gif)
@@ -40,9 +43,22 @@
 ## 准备工作
 
 - 电脑上的 Google Chrome 116 或更高版本。
+- 用 `pipx` 安装时：Python 3.8 或更高版本，以及 [pipx](https://pipx.pypa.io/)。下载 zip 则都不需要。
 - 从源码构建时：macOS 或 Linux，有 `bash`、`curl`、`python3` 和 `shasum`。
 
 ## 安装
+
+### 用 pipx 安装
+
+```sh
+pipx install captcha-autofill
+captcha-autofill                 # 想放到别处就加 --dir 文件夹
+```
+
+1. 打开 `chrome://extensions`，打开右上角的**开发者模式**。
+2. 点**加载已解压的扩展程序**，选择 `~/captcha-autofill`。文件夹要保留，Chrome 直接从那里运行插件。
+
+更新时运行 `pipx upgrade captcha-autofill`，再运行一次 `captcha-autofill`，然后在 `chrome://extensions` 点插件的刷新按钮。只要文件夹位置不变，已启用的网站都会保留。
 
 ### 下载发布包
 
@@ -106,12 +122,13 @@ Chrome 会询问是否允许插件读取和更改该网站的数据，选 **Allo
 | ---- | ---- |
 | macOS 上的 Chrome 159 | 在真实登录页上手工使用过 |
 | macOS 与 Ubuntu 上的 Chrome for Testing | 每次改动都跑自动测试 |
+| `captcha-autofill` 命令 | 每次改动都在 Ubuntu 上用 Python 3.8 和 3.13 测试 |
 | Windows 上的 Chrome、其它 Chromium 浏览器 | 未测试 |
 | 手机版 Chrome、Firefox、Safari | 不支持 |
 
 ## 安全说明
 
-- 插件不发起网络请求，只加载自己文件夹里的文件。
+- 插件不发起网络请求，只加载自己文件夹里的文件。`captcha-autofill` 命令只复制文件，同样不联网。
 - 不读取密码框里的内容，不保存、不记录验证码。
 - 您启用的网站名单存在 Chrome 的本地插件存储里。
 - 模型来自 [ddddocr](https://github.com/sml2h3/ddddocr)，由 [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 运行，两者均为 MIT 许可。
@@ -126,7 +143,7 @@ Chrome 会询问是否允许插件读取和更改该网站的数据，选 **Allo
 
 ## 卸载
 
-在 `chrome://extensions` 点**移除**，再删掉文件夹。
+在 `chrome://extensions` 点**移除**，再删掉文件夹。用 pipx 安装的，再运行 `pipx uninstall captcha-autofill`。
 
 ## 参与贡献
 

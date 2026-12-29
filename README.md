@@ -4,17 +4,20 @@
 
 [![Release](https://img.shields.io/github/v/release/jakoes-wu/captcha-autofill)](https://github.com/jakoes-wu/captcha-autofill/releases)
 [![CI](https://github.com/jakoes-wu/captcha-autofill/actions/workflows/ci.yml/badge.svg)](https://github.com/jakoes-wu/captcha-autofill/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/captcha-autofill)](https://pypi.org/project/captcha-autofill/)
+![Python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![Chrome](https://img.shields.io/badge/chrome-116%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/jakoes-wu/captcha-autofill/blob/main/LICENSE)
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 
 A Chrome extension that reads the picture captcha on a login page and fills it in when you click the box.
 
-```text
-1. Download the zip from Releases, unzip it, and load the folder in chrome://extensions
-2. Open a login page, click the extension icon, and turn it on for that site
-3. Click the captcha box. The code is filled in
+```sh
+pipx install captcha-autofill
+captcha-autofill      # puts the extension in ~/captcha-autofill and shows how to load it in Chrome
 ```
 
+Then turn it on for a login page and click the captcha box: the code is filled in.
 Click the picture for a new code and it is read and filled again. You still press "Log in" yourself.
 
 ![captcha-autofill demo: turn it on for a site, click the box, refresh the picture](https://raw.githubusercontent.com/jakoes-wu/captcha-autofill/main/docs/assets/demo.gif)
@@ -40,9 +43,22 @@ When the first reading is not confident enough, the picture is read a second tim
 ## Prerequisites
 
 - Google Chrome 116 or later on a computer.
+- To install with `pipx`: Python 3.8 or later and [pipx](https://pipx.pypa.io/). The zip needs neither.
 - To build from source: macOS or Linux with `bash`, `curl`, `python3` and `shasum`.
 
 ## Install
+
+### With pipx
+
+```sh
+pipx install captcha-autofill
+captcha-autofill                 # use --dir FOLDER to put it somewhere else
+```
+
+1. Open `chrome://extensions` and turn on **Developer mode** (top right).
+2. Click **Load unpacked** and choose `~/captcha-autofill`. Keep the folder: Chrome runs the extension from there.
+
+To update, run `pipx upgrade captcha-autofill`, then `captcha-autofill` again, and click the reload button on the extension in `chrome://extensions`. The sites you turned on are kept as long as the folder stays the same.
 
 ### From a release
 
@@ -106,12 +122,13 @@ Accuracy depends on the picture. On 100 captchas from one real system (four colo
 | ---- | ---- |
 | Chrome 159 on macOS | Used by hand on real login pages |
 | Chrome for Testing on macOS and Ubuntu | Automated tests on every change |
+| The `captcha-autofill` command | Tested on Ubuntu with Python 3.8 and 3.13 on every change |
 | Chrome on Windows, other Chromium browsers | Untested |
 | Chrome on phones, Firefox, Safari | Not supported |
 
 ## Security notes
 
-- The extension makes no network requests. It loads only files from its own folder.
+- The extension makes no network requests. It loads only files from its own folder. The `captcha-autofill` command only copies files; it does not go online either.
 - It does not read what is in password fields, and it does not store or log codes.
 - The list of sites you turned on is kept in Chrome's local extension storage.
 - The model comes from [ddddocr](https://github.com/sml2h3/ddddocr) and runs on [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), both under the MIT license.
@@ -126,7 +143,7 @@ Accuracy depends on the picture. On 100 captchas from one real system (four colo
 
 ## Uninstalling
 
-Click **Remove** in `chrome://extensions`, then delete the folder.
+Click **Remove** in `chrome://extensions`, then delete the folder. If you used pipx, also run `pipx uninstall captcha-autofill`.
 
 ## Contributing
 
