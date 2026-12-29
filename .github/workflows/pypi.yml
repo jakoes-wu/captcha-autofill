@@ -22,9 +22,14 @@ jobs:
       # 只经环境变量引用 tag，不在 run 里内联 ${{ }}，避免脚本注入。
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
+      - name: The tag must belong to a published release
+        # 手动补传时输入的可能是任意分支名；PyPI 上传后收不回，只认已发布的版本
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft,tagName -q '"\(.tagName) \(.isDraft)"')" = "${TAG} false"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -55,3 +60,6 @@ jobs:
           name: packages
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # 已传过的文件跳过，重复运行不报错
+          skip-existing: true

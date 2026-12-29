@@ -24,30 +24,46 @@ def bundled_version():
     return json.loads((BUNDLED / "manifest.json").read_text(encoding="utf-8"))["version"]
 
 
+def is_ours(folder):
+    return folder.is_dir() and not folder.is_symlink() and (folder / MARKER).is_file()
+
+
 def install(target):
     """放置或更新插件，返回 True 表示原来已有、本次是更新。目标不是本工具建的就报错，不做改动。"""
+    # 更新期间旧版放在这里。位置固定而不是临时目录：中途断电或回退失败时，下次运行能找回
+    backup = target.with_name(target.name + ".previous")
+    if os.path.lexists(str(backup)) and not is_ours(backup):
+        raise InstallError("{} is in the way; move it or choose another folder with --dir".format(backup))
+    if backup.exists() and not os.path.lexists(str(target)):
+        os.replace(str(backup), str(target))
     if target.is_symlink() or (target.exists() and not target.is_dir()):
         raise InstallError("{} is not a regular folder".format(target))
     is_update = target.is_dir() and any(target.iterdir())
-    if is_update and not (target / MARKER).is_file():
+    if is_update and not is_ours(target):
         raise InstallError("{} already exists and was not created by captcha-autofill; choose another folder with --dir".format(target))
     target.parent.mkdir(parents=True, exist_ok=True)
-    # 先在同一磁盘备好新版再换名：中途失败时旧版仍完整可用
+    # 先在同一磁盘备好新版再换名：复制失败时旧版原封不动
     work = Path(tempfile.mkdtemp(prefix=".captcha-autofill-", dir=str(target.parent)))
     try:
-        fresh, old = work / "new", work / "old"
+        fresh = work / "new"
         shutil.copytree(str(BUNDLED), str(fresh))
         (fresh / MARKER).write_text("", encoding="utf-8")
-        if target.exists():
-            os.replace(str(target), str(old))
+        if is_update:
+            if backup.exists():
+                shutil.rmtree(str(backup))
+            os.replace(str(target), str(backup))
+        elif target.exists():
+            target.rmdir()
         try:
             os.replace(str(fresh), str(target))
         except OSError:
-            if old.exists():
-                os.replace(str(old), str(target))
+            if is_update:
+                os.replace(str(backup), str(target))
             raise
     finally:
         shutil.rmtree(str(work), ignore_errors=True)
+    if is_update:
+        shutil.rmtree(str(backup), ignore_errors=True)
     return is_update
 
 
