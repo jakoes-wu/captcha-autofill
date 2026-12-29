@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# 这个包只是插件的投递方式：把 dist/ 整个带上，由命令放到用户文件夹。构建前必须先运行 tools/build.sh。
+[project]
+name = "captcha-autofill"
+dynamic = ["version"]
+description = "Chrome extension that reads the picture captcha on a login page and fills it in, entirely on your computer."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+keywords = ["chrome-extension", "captcha", "ocr", "autofill", "onnx"]
+classifiers = [
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: JavaScript",
+    "Programming Language :: Python :: 3",
+    "Topic :: Utilities",
+]
+
+[project.scripts]
+captcha-autofill = "captcha_autofill.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jakoes-wu/captcha-autofill"
+Changelog = "https://github.com/jakoes-wu/captcha-autofill/blob/main/CHANGELOG.md"
+Issues = "https://github.com/jakoes-wu/captcha-autofill/issues"
+
+# 版本号只在插件清单里写一处
+[tool.hatch.version]
+path = "extension/manifest.json"
+pattern = '"version": "(?P<version>[^"]+)"'
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/dist", "/extension/manifest.json", "/README.md", "/LICENSE", "/CHANGELOG.md"]
+artifacts = ["/dist"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/captcha_autofill"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"dist" = "captcha_autofill/extension"

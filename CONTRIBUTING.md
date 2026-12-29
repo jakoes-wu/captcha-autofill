@@ -26,12 +26,15 @@ need Chrome for Testing: `npx @puppeteer/browsers install chrome@stable`.
 
 ## Releasing
 
-1. Bump `version` in `extension/manifest.json` and `package.json`, and move the
+1. Bump `version` in `extension/manifest.json` (the Python package reads it from
+   there) and `package.json`, and move the
    `Unreleased` notes in `CHANGELOG.md` under the new version.
 2. When CI on `main` passes, run `gh release create vX.Y.Z --notes-file ...`
    with your own credentials.
 3. The `Release assets` workflow uploads the zip and `SHA256SUMS`. It fails if
    the manifest version does not match the tag.
+4. The `Publish to PyPI` workflow publishes the package through Trusted
+   Publishing (environment `pypi`).
 
 ## 中文说明
 

@@ -43,3 +43,35 @@ jobs:
           CHROME="$(npx -y @puppeteer/browsers@3.3.3 install chrome@stable --path "$RUNNER_TEMP/chrome" | tail -1 | cut -d' ' -f2-)"
           export CHROME
           npm test
+
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            python: "3.8"
+          - os: ubuntu-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: vendor-${{ hashFiles('tools/build.sh') }}
+      - name: Build and install the package
+        run: |
+          bash tools/build.sh
+          python -m pip install build twine
+          python -m build --outdir packages
+          twine check --strict packages/*
+          python -m pip install packages/*.whl
+      - name: Test the installed command
+        run: |
+          python -m unittest tests/test_cli.py -v
+          captcha-autofill --dir "$RUNNER_TEMP/ext"
+          diff -r -x .installed-by-captcha-autofill dist "$RUNNER_TEMP/ext"
